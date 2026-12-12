@@ -1,6 +1,6 @@
 Unicode true
 Name "LOL Browser"
-OutFile "../dist/release/LOL-Browser-${VERSION}-Setup-x64.exe"
+OutFile "..\dist\release\LOL-Browser-${VERSION}-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\LOL Browser"
 RequestExecutionLevel user
 Icon "icon.ico"
@@ -32,7 +32,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\LOL Browser.lnk"
   Delete "$DESKTOP\LOL Browser.lnk"
   DeleteRegKey HKCU "${ENTRY}"
-  !include "../dist/uninstall.nsh"
+  !include "${UNINSTALL_MANIFEST}"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 SectionEnd

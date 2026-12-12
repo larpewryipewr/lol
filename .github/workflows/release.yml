@@ -54,7 +54,8 @@ jobs:
           New-Item -ItemType Directory -Force dist/release
           $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (!(Test-Path $makensis)) { choco install nsis -y --no-progress }
-          & $makensis /V2 "/DVERSION=$version" packaging/setup.nsi
+          $manifest = (Resolve-Path dist/uninstall.nsh).Path
+          & $makensis /V2 "/DVERSION=$version" "/DUNINSTALL_MANIFEST=$manifest" packaging/setup.nsi
           if ($LASTEXITCODE -ne 0) { throw 'NSIS build failed' }
           $installer = Get-ChildItem dist/release/*.exe
           $install = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
