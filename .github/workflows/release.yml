@@ -1,0 +1,42 @@
+name: Build release packages
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis squashfs-tools xvfb xauth libgtk-3-0t64 libasound2t64 libnss3 libgbm1
+          npm ci
+      - run: npm test
+      - run: npm run dist
+      - name: Check packaged browser
+        run: |
+          TEST_BINARY="$PWD/dist/linux/lol-browser" xvfb-run -a npm run smoke
+          cd dist/release
+          sha256sum -c SHA256SUMS
+      - name: Attach packages to a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          test "$GITHUB_REF" = "refs/tags/$tag"
+          if ! gh release view "$tag" > /dev/null; then
+            gh release create "$tag" --verify-tag --draft --title "LOL Browser ${tag#v}" --generate-notes
+          fi
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" dist/release/* --clobber
