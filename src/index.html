@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>LOL Browser</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="icons.js"></script>
+  <script defer src="wallpaper.js"></script>
+  <script defer src="ui.js"></script>
+</head>
+<body>
+  <header>
+    <div id="strip">
+      <img src="icon.png" alt="LOL" width="25">
+      <div id="tabs"></div>
+      <button data-icon="plus" data-action="new" title="Новая вкладка · Ctrl+T"></button>
+      <button data-icon="history" data-action="restore" title="Вернуть вкладку · Ctrl+Shift+T" disabled></button>
+      <div class="drag"></div>
+      <button data-icon="minus" data-action="min" title="Свернуть"></button>
+      <button data-icon="square" data-action="max" title="Размер окна"></button>
+      <button data-icon="x" data-action="quit" title="Закрыть окно"></button>
+    </div>
+    <nav>
+      <button data-icon="arrow-left" data-action="back" title="Назад"></button>
+      <button data-icon="arrow-right" data-action="forward" title="Вперёд"></button>
+      <button id="refresh" data-action="reload" title="Обновить"></button>
+      <form id="urlbar">
+        <span id="scheme"></span>
+        <input id="address" placeholder="Поиск или адрес сайта" autocomplete="off" spellcheck="false" aria-label="Адрес">
+        <button type="button" id="star" data-icon="star" title="Добавить в закладки · Ctrl+D"></button>
+      </form>
+      <button data-panel="bookmarks" data-icon="book-marked" title="Закладки · Ctrl+B"></button>
+      <button data-panel="history" data-icon="history" title="История · Ctrl+H"></button>
+      <button data-panel="ai" data-icon="sparkles" title="Спросить у ИИ · Ctrl+J">Спросить у ИИ</button>
+    </nav>
+  </header>
+  <main>
+    <section id="home">
+      <canvas></canvas>
+      <div id="center">
+        <h1 aria-label="LOL Browser"><b>L</b><img src="icon.png" alt=""><b>L</b><span>Browser</span></h1>
+        <form id="searchbar">
+          <span data-icon="search"></span>
+          <input id="search" placeholder="Найти в интернете или ввести адрес" autocomplete="off" aria-label="Поиск">
+          <select id="engine" title="Поисковик"><option>Google</option><option>DuckDuckGo</option><option>Яндекс</option></select>
+          <button data-icon="arrow-right" title="Перейти"></button>
+        </form>
+        <div id="links"></div>
+      </div>
+      <footer>
+        <div><time></time><span id="date"></span></div>
+        <button id="theme" data-icon="palette" title="Сменить палитру">Сумерки</button>
+      </footer>
+    </section>
+    <section id="failure" hidden><span data-icon="cloud-off"></span><h2>Не удалось открыть страницу</h2><p></p><button class="accent" data-action="reload">Попробовать снова</button></section>
+  </main>
+  <aside hidden>
+    <div class="row heading"><h2></h2><button id="dismiss" data-icon="x" title="Закрыть панель"></button></div>
+    <section id="library">
+      <input id="filter" type="search" placeholder="Поиск по названию или адресу">
+      <div id="entries"></div>
+      <button id="clear" data-icon="trash-2">Очистить историю</button>
+    </section>
+    <section id="ai">
+      <details open>
+        <summary>Подключение к ИИ</summary>
+        <label>Провайдер<select id="provider">
+          <option value="router">OpenRouter</option><option value="claude">Claude Platform</option>
+          <option value="openai">OpenAI Platform</option><option value="google">Google AI Studio</option>
+          <option value="custom">OpenAI-совместимый API</option>
+        </select></label>
+        <label hidden id="custom">Базовый адрес API<input id="base" type="url" placeholder="https://example.org/v1"></label>
+        <label>Ключ API<input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="Только до выхода"></label>
+        <div class="row"><button id="models" data-icon="list">Загрузить модели</button><button id="forget" title="Забыть все ключи" data-icon="eraser">Забыть ключи</button></div>
+      </details>
+      <label>Модель<input id="model" list="suggestions" placeholder="Выберите или введите ID" autocomplete="off" spellcheck="false"></label>
+      <datalist id="suggestions"></datalist>
+      <p class="hint">Каждый вопрос отправляется отдельно выбранному провайдеру. Возможна плата по тарифу API.</p>
+      <div id="conversation" hidden><div id="previous"></div><article></article></div>
+      <form id="ask">
+        <button type="button" id="attach" data-icon="paperclip">Прикрепить текст страницы</button>
+        <label hidden id="preview">Фрагмент для отправки · до 12 000 знаков<textarea id="context" rows="4" maxlength="12000"></textarea></label>
+        <textarea id="question" placeholder="Задайте вопрос…" rows="3" maxlength="12000" required></textarea>
+        <div id="status" role="status"></div>
+        <div class="row"><button type="button" data-icon="trash-2" id="reset">Очистить</button>
+        <button id="submit" class="accent" data-icon="arrow-up">Отправить</button>
+        <button type="button" id="cancel" hidden>Отменить</button></div>
+      </form>
+    </section>
+  </aside>
+</body>
+</html>

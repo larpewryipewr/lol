@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=LOL Browser
+Exec=lol-browser
+Icon=lol-browser
+Type=Application
+Terminal=false
+Categories=Network;WebBrowser;
+StartupWMClass=lol-browser

@@ -1,0 +1,21 @@
+{
+  "name": "lol-browser",
+  "productName": "LOL Browser",
+  "version": "0.1.0",
+  "description": "Chromium browser with an optional bring-your-own-key AI sidebar",
+  "author": "larpewryipewr",
+  "license": "MIT",
+  "repository": "github:larpewryipewr/lol",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "smoke": "node test/smoke.js",
+    "dist": "bash packaging/build.sh"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "lucide-static": "1.90.0",
+    "playwright-core": "1.66.0"
+  }
+}

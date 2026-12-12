@@ -1,0 +1,40 @@
+name: lol-browser
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: 1
+maintainer: larpewryipewr <361924708+larpewryipewr@users.noreply.github.com>
+description: Chromium browser with an optional AI sidebar
+homepage: https://github.com/larpewryipewr/lol
+license: MIT
+section: web
+contents:
+  - src: dist/linux/
+    dst: /opt/lol-browser
+    type: tree
+  - src: /opt/lol-browser/lol-browser
+    dst: /usr/bin/lol-browser
+    type: symlink
+  - src: packaging/lol-browser.desktop
+    dst: /usr/share/applications/lol-browser.desktop
+    file_info:
+      mode: 0644
+  - src: src/icon.png
+    dst: /usr/share/icons/hicolor/512x512/apps/lol-browser.png
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/licenses/lol-browser/LICENSE
+    file_info:
+      mode: 0644
+overrides:
+  deb:
+    depends: [libgtk-3-0, libnss3, libasound2, libgbm1, libxss1, libxtst6, libx11-xcb1, libatk-bridge2.0-0, libdrm2, libnotify4]
+  rpm:
+    depends: [gtk3, nss, alsa-lib, mesa-libgbm, libXScrnSaver, libXtst, libX11, libdrm, libnotify]
+  archlinux:
+    depends: [gtk3, nss, alsa-lib, mesa, libxss, libxtst, libx11, libdrm, libnotify]
+deb:
+  compression: gzip
+rpm:
+  compression: gzip
