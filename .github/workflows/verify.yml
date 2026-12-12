@@ -1,0 +1,58 @@
+name: Verify release installers
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Fetch packages from the corresponding release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          cd dist
+          tag="v$(node -p "require('../package.json').version")"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            gh release download "$tag" -p '*.exe' -p SHA256SUMS
+          else
+            gh release download "$tag" -p '*.deb' -p '*.rpm' -p '*.zst' -p '*.AppImage' -p SHA256SUMS
+          fi
+          sha256sum --ignore-missing -c SHA256SUMS
+      - name: Install and launch the Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist/*.exe
+          $install = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'NSIS installation failed' }
+          $env:TEST_BINARY = "$env:LOCALAPPDATA\Programs\LOL Browser\LOL Browser.exe"
+          npm run smoke
+      - name: Check Linux packages and launch the installed application
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth rpm ./dist/*.deb
+          rpm -K dist/*.rpm
+          tar --zstd -xOf dist/*.zst .PKGINFO
+          chmod +x dist/*.AppImage
+          dist/*.AppImage --appimage-extract >/dev/null
+          cmp squashfs-root/usr/lol-browser /opt/lol-browser/lol-browser
+          TEST_BINARY=/opt/lol-browser/lol-browser xvfb-run -a npm run smoke
