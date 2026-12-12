@@ -11,7 +11,6 @@ VIAddVersionKey "ProductName" "LOL Browser"
 VIAddVersionKey "FileDescription" "LOL Browser Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "LOL Browser contributors (MIT)"
-Page directory
 Page instfiles
 UninstPage uninstConfirm
 UninstPage instfiles
@@ -20,6 +19,7 @@ UninstPage instfiles
 Section
   SetOutPath "$INSTDIR"
   File /r "..\dist\win\*"
+  ExecWait '"$SYSDIR\icacls.exe" "$INSTDIR" /grant "*S-1-15-2-2:(OI)(CI)(RX)"' $0
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\LOL Browser.lnk" "$INSTDIR\LOL Browser.exe" "" "$INSTDIR\icon.ico"
   CreateShortcut "$DESKTOP\LOL Browser.lnk" "$INSTDIR\LOL Browser.exe" "" "$INSTDIR\icon.ico"

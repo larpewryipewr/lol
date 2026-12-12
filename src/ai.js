@@ -78,4 +78,4 @@ async function query(config, key, list, signal, transport = fetch) {
   } catch {}
   throw Error(list ? 'Список недоступен. Введите ID модели вручную.' : 'API не вернул текст. Проверьте модель.')
 }
-module.exports = { endpoint, query }
+if (typeof module !== "undefined") module.exports = { endpoint, query }

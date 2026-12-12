@@ -53,3 +53,11 @@ for (const [provider,root,path,header,response] of [
 test('errors do not include credentials or server content',async()=>{
   await assert.rejects(query({provider:'router'},'dummy',true,new AbortController().signal,async()=>new Response('dummy',{status:401})),e=>e.message.includes('401')&&!e.message.includes('dummy'))
 })
+test('only registered internal documents are navigable',()=>{
+  assert.equal(resolveInput('LOL://version'),'lol://version/')
+  assert.equal(resolveInput('lol://settings/'),'lol://settings/')
+  for(const input of ['lol://browser/','lol://settings/file','lol://version/?x','lol://version.example/']){
+    assert.equal(resolveInput(input),null)
+    assert.equal(webURL(input),null)
+  }
+})

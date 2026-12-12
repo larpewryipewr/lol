@@ -14,6 +14,7 @@ function webURL(value) {
 
 function resolveInput(input, engine) {
   const value = input.trim()
+  if (/^lol:\/\/(version|settings)\/?$/i.test(value)) return value.toLowerCase().replace(/\/?$/, "/")
   if (!value) return null
   const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?([/?#]|$)/i.test(value)
   if (local) return webURL('http://' + value)
@@ -25,4 +26,4 @@ function resolveInput(input, engine) {
   }
   return (Object.hasOwn(engines, engine) ? engines[engine] : engines.Google) + encodeURIComponent(value)
 }
-module.exports = { webURL, resolveInput }
+if (typeof module !== "undefined") module.exports = { webURL, resolveInput }

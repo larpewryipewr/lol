@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>LOL Browser</title>
+  <link rel="stylesheet" href="internal.css">
+  <script src="icons.js" defer></script>
+  <script src="internal.js" defer></script>
+</head>
+<body>
+  <nav>
+    <div class="brand"><img src="icon.png" alt="">LOL Browser</div>
+    <a data-icon="settings" href="lol://settings/">Настройки</a>
+    <a data-icon="info" href="lol://version/">О браузере</a>
+  </nav>
+  <main>
+    <section id="settings" hidden>
+      <header><h1>Настройки</h1><span id="saved" role="status"></span></header>
+      <h2 data-icon="monitor">Новая вкладка</h2>
+      <article>
+        <div class="themes">
+          <button data-theme="0"><i></i>Сумерки</button>
+          <button data-theme="1"><i></i>Лагуна</button>
+          <button data-theme="2"><i></i>Закат</button>
+        </div>
+        <label>Быстрые ссылки<input type="checkbox" id="shortcuts"></label>
+        <label>Часы и дата<input type="checkbox" id="clock"></label>
+      </article>
+      <h2 data-icon="rocket">Запуск и поиск</h2>
+      <article>
+        <label>Поисковая система<select id="engine"><option>Google</option><option>DuckDuckGo</option><option>Яндекс</option></select></label>
+        <label>При запуске<select id="start"><option value="home">Новая вкладка</option><option value="site">Открыть сайт</option></select></label>
+        <form hidden><input id="startup" type="url" required pattern="https?://.+" placeholder="https://example.org" aria-label="Стартовая страница"><button>Сохранить</button></form>
+      </article>
+      <h2 data-icon="shield-check">Конфиденциальность</h2>
+      <article>
+        <label>Сохранять историю посещений<input type="checkbox" id="history"></label>
+        <div class="row"><small>Закладки и данные сайтов сохранятся.</small><button id="clear">Очистить историю</button></div>
+      </article>
+    </section>
+    <section id="version" hidden>
+      <h1>О браузере</h1>
+      <div class="hero"><img src="icon.png" alt=""><div><strong>LOL Browser</strong><p id="app"></p></div></div>
+      <article>
+        <div class="row">Chromium <code id="chromium"></code></div>
+        <div class="row">Chromium Embedded Framework <code id="cef"></code></div>
+        <div class="row">Платформа <code id="platform"></code></div>
+        <div class="row">Лицензия LOL Browser <code>MIT</code></div>
+      </article>
+      <div class="row"><button id="copy" data-icon="copy">Скопировать версии</button>
+      <a href="https://github.com/larpewryipewr/lol/releases" data-icon="arrow-up-right">Релизы на GitHub</a></div>
+      <small>Компоненты Chromium, CEF и Lucide распространяются по своим лицензиям.</small>
+    </section>
+  </main>
+</body>
+</html>

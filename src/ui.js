@@ -90,7 +90,13 @@ $('#filter').oninput = library
 $('#clear').onclick = () => { if (confirm('Удалить всю историю посещений?')) store('history',[]) }
 
 $('#engine').value = localStorage.engine || 'Google'
-$('#engine').onchange = () => { localStorage.engine = $('#engine').value }
+$('#engine').onchange = () => { localStorage.engine = $('#engine').value; syncPreferences() }
+$('#settings').onclick = () => {
+  const found = [...tabs.values()].find(tab=>tab.url==='lol://settings/')
+  if (found) selectTab(found.id)
+  else if (current.url) newTab('lol://settings/')
+  else go('lol://settings/')
+}
 async function go(input) {
   if (await call('go',{input,engine:$('#engine').value})) {
     $('#address').blur()
@@ -98,7 +104,7 @@ async function go(input) {
     $('#search').value = ''
   } else {
     $('#address').focus()
-    $('#address').setCustomValidity('Введите поисковый запрос или адрес HTTP(S).')
+    $('#address').setCustomValidity('Введите запрос, адрес HTTP(S), lol://settings/ или lol://version/.')
     $('#address').reportValidity()
   }
 }
@@ -141,11 +147,13 @@ function render({ list, active, restore }) {
   $('#failure p').textContent = current.error || ''
   if (wasHidden && !current.url) draw()
   star()
-  $('#attach').disabled = !$('#context').value && (!current.url || !!current.error)
+  $('#attach').disabled = !$('#context').value && (!webURL(current.url) || !!current.error)
 }
 window.lol.listen((event,data) => {
   if (event === 'tabs') render(data)
-  if (event === 'visit' && data.url.length < 4096) save('history',data)
+  if (event === 'preferences') { theme=preferences().theme; $('#engine').value=preferences().engine; draw() }
+  if (event === 'clear') store('history',[])
+  if (event === 'visit' && preferences().history && data.url.length < 4096) save('history',data)
   if (event === 'selection') {
     openPanel('ai',false)
     attach(data)
@@ -153,6 +161,7 @@ window.lol.listen((event,data) => {
   }
   if (event === 'shortcut') {
     if (data === 'address') { $('#address').focus(); $('#address').select() }
+    else if (data === 'settings') $('#settings').click()
     else if (data === 'bookmark') $('#star').click()
     else openPanel(data)
   }
@@ -169,10 +178,12 @@ for (const [title,name,url] of [
   $('#links').append(link)
 }
 function draw() {
+  $('#links').hidden = !preferences().shortcuts
+  $('footer div').hidden = !preferences().clock
   if (!$('#home').hidden) landscape(theme)
   $('#theme').lastChild.textContent = ['Сумерки','Лагуна','Закат'][theme]
 }
-$('#theme').onclick = () => { theme = (theme+1)%3; localStorage.theme=theme; draw() }
+$('#theme').onclick = () => { theme = (theme+1)%3; localStorage.theme=theme; draw(); syncPreferences() }
 new ResizeObserver(draw).observe($('#home'))
 function clock() {
   const now = new Date()
@@ -213,7 +224,7 @@ function attach(text) {
   $('#context').value = text
   $('#preview').hidden = !text
   $('#attach').lastChild.textContent = text ? 'Убрать фрагмент' : 'Прикрепить текст страницы'
-  $('#attach').disabled = !text && (!current.url || !!current.error)
+  $('#attach').disabled = !text && (!webURL(current.url) || !!current.error)
 }
 $('#attach').onclick = async () => {
   if (!$('#preview').hidden) return attach('')
